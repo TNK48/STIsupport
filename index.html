@@ -3,351 +3,479 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>そっと・ナビ（仮・モック）</title>
+<title>そっと・ナビ（仮）デモ集</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600&display=swap');
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  --night: #14131f; --night2: #1c1b2b; --surface: #232238; --surface2: #2b2940;
-  --line: #383556; --ink: #ECE8F2; --muted: #9b96b8; --muted2: #6f6a8c;
-  --dawn: #F0B98C; --dawn2: #E89B7A; --calm: #8ea4d6;
-  min-height: 100vh; display:flex; align-items:center; justify-content:center;
-  background: radial-gradient(120% 80% at 50% 0%, #221f33 0%, #14131f 60%, #0e0d16 100%);
-  font-family: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
-  color: var(--ink); padding: 16px;
-}
-.device {
-  width: 100%; max-width: 430px; min-height: 760px; background: var(--night);
-  border: 1px solid var(--line); border-radius: 28px; overflow: hidden;
-  display:flex; flex-direction:column; box-shadow: 0 30px 80px rgba(0,0,0,.5); position: relative;
-}
-.bar { display:flex; align-items:center; justify-content:space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.brand { font-family:'Noto Serif JP',serif; font-weight:600; letter-spacing:.04em; font-size:15px; }
-.brand em { color: var(--muted2); font-style: normal; font-size: 11px; }
-.ghost { background:none; border:none; color: var(--muted); font-size:18px; cursor:pointer; padding:4px 8px; border-radius:8px; font-family:inherit; }
-.ghost:hover { color: var(--ink); background: var(--surface); }
-.stage { flex:1; overflow-y:auto; }
-.pad { padding: 26px 20px 30px; }
-.eyebrow { color: var(--dawn); font-size:12px; letter-spacing:.18em; margin-bottom:14px; }
-.display { font-family:'Noto Serif JP',serif; font-weight:600; font-size:30px; line-height:1.32; margin-bottom:16px; }
-.sub { font-family:'Noto Serif JP',serif; font-weight:600; font-size:24px; line-height:1.4; margin-bottom:12px; }
-.lead { color: var(--muted); font-size:14px; line-height:1.7; margin-bottom:22px; }
-.fine { color: var(--muted2); font-size:11px; line-height:1.6; margin-top:14px; }
-.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.tile { text-align:left; background: var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px 14px; cursor:pointer; transition:.15s; display:flex; flex-direction:column; gap:6px; font-family:inherit; color:inherit; }
-.tile:hover { border-color: var(--dawn); transform: translateY(-2px); background: var(--surface2); }
-.tile-emoji { color: var(--dawn); font-size:16px; }
-.tile-label { font-weight:700; font-size:14px; }
-.tile-hint { color: var(--muted); font-size:11px; line-height:1.5; }
-.stack { display:flex; flex-direction:column; gap:10px; }
-.row { text-align:left; background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 16px; cursor:pointer; transition:.15s; display:flex; flex-direction:column; gap:4px; font-family:inherit; color:inherit; }
-.row:hover { border-color: var(--dawn); background: var(--surface2); transform: translateX(3px); }
-.row-main { font-weight:600; font-size:15px; }
-.row-sub { color: var(--muted); font-size:12px; }
-.horizon { position:relative; margin: 18px 0 8px; }
-.horizon-band { height: 64px; border-radius:14px; background: linear-gradient(90deg, #15131f 0%, #1f1c33 35%, #3a3055 60%, var(--dawn2) 88%, var(--dawn) 100%); border:1px solid var(--line); }
-.horizon-marker { position:absolute; top:-6px; transform: translateX(-50%); display:flex; flex-direction:column; align-items:center; }
-.dot { width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.18), 0 2px 8px rgba(0,0,0,.5); }
-.you { margin-top:6px; font-size:10px; color:var(--ink); background:rgba(0,0,0,.35); padding:2px 7px; border-radius:20px; white-space:nowrap; }
-.horizon-labels { display:flex; justify-content:space-between; margin-top:10px; font-size:11px; color:var(--muted); }
-.panel { margin-top:18px; display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
-.panel-item { background: var(--surface); padding:14px 16px; }
-.panel-t { font-weight:700; font-size:13px; color: var(--dawn); margin-bottom:5px; letter-spacing:.02em; }
-.panel-d { font-size:13px; line-height:1.65; color: var(--ink); opacity:.92; }
-.cta-row { display:flex; gap:10px; margin-top:20px; }
-.cta { flex:1; border:none; border-radius:14px; padding:15px; font-weight:700; font-size:14px; cursor:pointer; background: linear-gradient(180deg, var(--dawn) 0%, var(--dawn2) 100%); color:#2a1a12; transition:.15s; font-family:inherit; }
-.cta:hover { filter:brightness(1.05); }
-.cta.secondary { background: var(--surface); color: var(--muted); border:1px solid var(--line); flex:0 0 auto; padding:15px 18px; }
-.chat { padding: 18px 16px 8px; }
-.bubbles { display:flex; flex-direction:column; gap:12px; }
-.bubble { max-width: 86%; padding:13px 15px; border-radius:18px; font-size:14px; line-height:1.7; white-space:pre-wrap; }
-.bubble.assistant { background: var(--surface); border:1px solid var(--line); border-bottom-left-radius:6px; align-self:flex-start; }
-.bubble.user { background: linear-gradient(180deg, var(--calm) 0%, #7689c4 100%); color:#10131f; border-bottom-right-radius:6px; align-self:flex-end; font-weight:500; }
-.typing { display:flex; gap:5px; align-items:center; }
-.typing span { width:7px; height:7px; border-radius:50%; background: var(--muted); animation: blink 1.2s infinite both; }
-.typing span:nth-child(2){ animation-delay:.2s } .typing span:nth-child(3){ animation-delay:.4s }
-@keyframes blink { 0%,80%,100%{opacity:.25} 40%{opacity:1} }
-.composer { display:flex; gap:8px; padding:12px 14px 8px; border-top:1px solid var(--line); }
-.field { flex:1; background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:12px 16px; color:var(--ink); font-size:14px; font-family:inherit; outline:none; }
-.field:focus { border-color: var(--dawn); }
-.field::placeholder { color: var(--muted2); }
-.send { border:none; border-radius:22px; padding:0 18px; background: var(--dawn); color:#2a1a12; font-weight:700; cursor:pointer; font-family:inherit; }
-.send:disabled { opacity:.4; cursor:default; }
-.disclaimer { padding:8px 16px 14px; font-size:10.5px; color: var(--muted2); text-align:center; line-height:1.5; }
-.mockpill { display:inline-block; margin-bottom:4px; font-size:10px; color:#2a1a12; background:var(--dawn); padding:1px 8px; border-radius:20px; font-weight:700; }
-.modal { position:absolute; inset:0; background:rgba(8,7,14,.7); display:flex; align-items:flex-end; }
-.sheet { width:100%; background: var(--night2); border-top:1px solid var(--line); border-radius:24px 24px 0 0; padding:22px 20px 28px; max-height:88%; overflow-y:auto; }
-.sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-.sheet-head h3 { font-family:'Noto Serif JP',serif; font-size:18px; font-weight:600; }
-.sheet-lead { color: var(--muted); font-size:13px; line-height:1.7; margin-bottom:16px; }
-.sheet-list { list-style:none; display:flex; flex-direction:column; gap:11px; }
-.sheet-list li { font-size:13px; line-height:1.6; padding-left:14px; position:relative; color: var(--ink); opacity:.92; }
-.sheet-list li:before { content:''; position:absolute; left:0; top:8px; width:6px; height:6px; border-radius:50%; background: var(--dawn); }
-.sheet-list b { color: var(--dawn); font-weight:700; }
-.sheet-fine { margin-top:16px; font-size:12px; color: var(--muted2); line-height:1.7; }
-@media (prefers-reduced-motion: reduce){ *{ animation:none!important; transition:none!important; } }
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ --night:#14131f;--night2:#1c1b2b;--surface:#232238;--surface2:#2b2940;
+ --line:#383556;--ink:#ECE8F2;--muted:#9b96b8;--muted2:#6f6a8c;
+ --dawn:#F0B98C;--dawn2:#E89B7A;--calm:#8ea4d6;--quote:#2a2640;
+ --w1:#7fcf9e;--w2:#e8c07a;--w3:#e79f86;
+ min-height:100vh;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(120% 80% at 50% 0%,#221f33 0%,#14131f 60%,#0e0d16 100%);
+ font-family:'Noto Sans JP','Hiragino Sans',system-ui,sans-serif;color:var(--ink);padding:16px}
+.device{width:100%;max-width:440px;min-height:780px;background:var(--night);border:1px solid var(--line);
+ border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.5);position:relative}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.brand{font-family:'Noto Serif JP',serif;font-weight:600;letter-spacing:.04em;font-size:15px}
+.brand em{color:var(--muted2);font-style:normal;font-size:11px}
+.ghost{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px;font-family:inherit}
+.ghost:hover{color:var(--ink);background:var(--surface)}
+.stage{flex:1;overflow-y:auto}
+.pad{padding:22px 18px 28px}
+.eyebrow{color:var(--dawn);font-size:12px;letter-spacing:.16em;margin-bottom:12px}
+.h1{font-family:'Noto Serif JP',serif;font-weight:600;font-size:25px;line-height:1.35;margin-bottom:10px}
+.h2{font-family:'Noto Serif JP',serif;font-weight:600;font-size:21px;line-height:1.4;margin-bottom:10px}
+.lead{color:var(--muted);font-size:13.5px;line-height:1.7;margin-bottom:18px}
+.fine{color:var(--muted2);font-size:11px;line-height:1.6;margin-top:14px}
+/* hub */
+.wave-sec{margin-bottom:18px}
+.wave-head{display:flex;align-items:center;gap:8px;margin:6px 2px 10px}
+.wdot{width:11px;height:11px;border-radius:50%}
+.wlabel{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.fcard{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+ padding:14px 14px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:5px;margin-bottom:9px;font-family:inherit;color:inherit}
+.fcard:hover{border-color:var(--dawn);background:var(--surface2);transform:translateX(3px)}
+.fcard-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fname{font-weight:700;font-size:14.5px}
+.ftag{color:var(--muted);font-size:11.5px}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.badge.go{background:var(--dawn);color:#2a1a12}
+.badge.concept{background:transparent;color:var(--muted);border:1px solid var(--line)}
+/* generic controls */
+.q{font-weight:700;font-size:14px;margin:16px 0 9px}
+.q:first-of-type{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 13px;
+ font-size:13px;cursor:pointer;font-family:inherit;transition:.12s}
+.chip:hover{border-color:var(--dawn)}
+.chip.sel{background:var(--dawn);color:#2a1a12;border-color:var(--dawn);font-weight:700}
+.cta{width:100%;border:none;border-radius:14px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;
+ background:linear-gradient(180deg,var(--dawn) 0%,var(--dawn2) 100%);color:#2a1a12;margin-top:20px;font-family:inherit}
+.cta:hover{filter:brightness(1.05)}
+.cta.ghost2{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.outcard{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 16px;white-space:pre-wrap;
+ font-size:13.5px;line-height:1.7}
+.outcard .ot{font-weight:700;color:var(--dawn);font-size:12px;letter-spacing:.04em;margin-bottom:8px}
+.row{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;
+ cursor:pointer;transition:.15s;margin-bottom:9px;font-family:inherit;color:inherit;font-size:14px}
+.row:hover{border-color:var(--dawn);background:var(--surface2)}
+/* consultation flow reuse */
+.horizon{position:relative;margin:16px 0 8px}
+.hband{height:60px;border-radius:14px;background:linear-gradient(90deg,#15131f 0%,#1f1c33 35%,#3a3055 60%,var(--dawn2) 88%,var(--dawn) 100%);border:1px solid var(--line)}
+.hmark{position:absolute;top:-6px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.you{margin-top:6px;font-size:10px;background:rgba(0,0,0,.35);padding:2px 7px;border-radius:20px;white-space:nowrap}
+.hlabels{display:flex;justify-content:space-between;margin-top:9px;font-size:11px;color:var(--muted)}
+.panel{margin-top:16px;display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pi{background:var(--surface);padding:13px 15px}
+.pt{font-weight:700;font-size:12.5px;color:var(--dawn);margin-bottom:4px}
+.pd{font-size:12.5px;line-height:1.6;opacity:.92}
+.bubbles{display:flex;flex-direction:column;gap:11px;padding:6px 0}
+.bubble{max-width:88%;padding:12px 14px;border-radius:18px;font-size:13.5px;line-height:1.7;white-space:pre-wrap}
+.bubble.assistant{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.bubble.user{background:linear-gradient(180deg,var(--calm) 0%,#7689c4 100%);color:#10131f;border-bottom-right-radius:6px;align-self:flex-end;font-weight:500}
+.typing{display:flex;gap:5px}.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite both}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.composer{display:flex;gap:8px;padding:12px 14px 6px;border-top:1px solid var(--line)}
+.field{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:11px 15px;color:var(--ink);font-size:14px;font-family:inherit;outline:none}
+.field:focus{border-color:var(--dawn)}.field::placeholder{color:var(--muted2)}
+.send{border:none;border-radius:22px;padding:0 17px;background:var(--dawn);color:#2a1a12;font-weight:700;cursor:pointer;font-family:inherit}
+.send:disabled{opacity:.4}
+.disc{padding:8px 16px 14px;font-size:10px;color:var(--muted2);text-align:center;line-height:1.5}
+.pill{display:inline-block;font-size:10px;color:#2a1a12;background:var(--dawn);padding:1px 8px;border-radius:20px;font-weight:700}
+/* mini-screen */
+.bigwrap{min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;
+ background:linear-gradient(180deg,#1b1930,#14131f)}
+.bigmsg{font-family:'Noto Serif JP',serif;font-size:23px;line-height:1.6;color:var(--ink)}
+/* log */
+.logrow{display:flex;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-bottom:7px;font-size:13px}
+.logrow .t{color:var(--muted2);font-size:11px}
+.counter{font-family:'Noto Serif JP',serif;font-size:18px;color:var(--dawn);margin:6px 0 14px}
+/* concept */
+.scopebox{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.scope-h{font-weight:700;font-size:13px;margin-bottom:10px}
+.scope-h.in{color:var(--w1)}.scope-h.out{color:var(--w3);margin-top:14px}
+.scope ul{list-style:none;margin:0;padding:0}
+.scope li{font-size:12.5px;line-height:1.5;padding-left:16px;position:relative;margin-bottom:6px;color:var(--ink);opacity:.92}
+.scope li:before{position:absolute;left:0;top:0}
+.scope li.in:before{content:'✓';color:var(--w1)}
+.scope li.out:before{content:'−';color:var(--w3)}
+.quotebox{margin-top:14px;background:var(--quote);border:1px solid var(--line);border-radius:14px;padding:14px}
+.quotebox .ql{font-size:11px;font-weight:700;color:var(--dawn);margin-bottom:6px}
+.quotebox .qt{font-family:'Noto Serif JP',serif;font-style:italic;font-size:14px;line-height:1.6}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="device">
-  <header class="bar">
-    <button class="ghost" id="back" aria-label="最初に戻る">←</button>
-    <span class="brand">そっと・ナビ <em>（仮・モック）</em></span>
-    <button class="ghost" id="info" aria-label="この対話の設計について">ⓘ</button>
-  </header>
-  <main class="stage" id="stage"></main>
-  <div id="dock"></div>
+ <header class="bar">
+  <button class="ghost" id="back">←</button>
+  <span class="brand">そっと・ナビ <em>（仮・デモ集）</em></span>
+  <span style="width:30px"></span>
+ </header>
+ <main class="stage" id="stage"></main>
+ <div id="dock"></div>
 </div>
-<div id="modalRoot"></div>
-
 <script>
-// ───────────────────────────────────────────────
-// デモ用モック版（AI非接続）。応答はすべて台本ロジック。
-// サーバー不要・単一HTML。file:// でも GitHub Pages でも動く。
-// ───────────────────────────────────────────────
-const PERSONAS = {
-  fact:   { label:"淡々と事実だけ", hint:"余計なことは言わず、必要な事実と次の一手だけ", emoji:"▪" },
-  senpai: { label:"親身な先輩", hint:"ちょっと砕けて、味方として隣に座る感じ", emoji:"◍" },
-  hoken:  { label:"保健室の先生", hint:"落ち着いて、責めず、丁寧に", emoji:"✛" },
-  friend: { label:"理解ある友人", hint:"怒らない・引かない・茶化さない友達", emoji:"◔" },
-};
-const CARDS = [
-  { id:"anxious", label:"ちょっと不安", sub:"なんとなく心配で開いた", flow:"window" },
-  { id:"timing",  label:"検査のタイミングを知りたい", sub:"いつ調べればいいのか", flow:"window" },
-  { id:"symptom", label:"気になる症状がある", sub:"違和感・痛み・できものなど", flow:"symptom" },
-  { id:"talk",    label:"相手にどう言うか迷う", sub:"検査・予防・通知のこと", flow:"talk" },
-  { id:"silent",  label:"何も言いたくないけど、助けて", sub:"うまく言葉にできない", flow:"silent" },
+const PERSONAS={fact:{label:"淡々と事実だけ",emoji:"▪"},senpai:{label:"親身な先輩",emoji:"◍"},hoken:{label:"保健室の先生",emoji:"✛"},friend:{label:"理解ある友人",emoji:"◔"}};
+const FEATURES=[
+ {id:"flow",wave:1,name:"相談フロー（背骨）",tag:"非告白入口→ウィンドウ期間ナビ→AI対話（＋トーン選択）",kind:"go"},
+ {id:"memo",wave:2,name:"受診支援メモ",tag:"医師に見せる30秒メモ",kind:"go"},
+ {id:"negative",wave:2,name:"陰性翻訳",tag:"陰性≠無敵を正しく",kind:"go"},
+ {id:"script",wave:2,name:"関係性別スクリプト",tag:"責めない言い回し生成",kind:"go"},
+ {id:"refuse",wave:2,name:"断る台詞／Safe Word",tag:"止める言葉を事前に",kind:"go"},
+ {id:"show",wave:2,name:"相手に見せるミニ画面",tag:"言葉の外骨格",kind:"go"},
+ {id:"quiz",wave:2,name:"行動タイプ別診断",tag:"傾向に応じた次の一手",kind:"go"},
+ {id:"log",wave:2,name:"安全行動ログ",tag:"ワンタップ記録",kind:"go"},
+ {id:"engine",wave:2,name:"AI対話エンジン（本番）",tag:"診断しない・安全制約込み",kind:"concept",
+  desc:"ほぼ全機能が乗る土台。責めない・次の一手だけ・固定出力・診断しない、を原則にした実AI（このデモのモックを本番AIに置換）。",
+  ex:"「言い切るには少し早いです。でも慌てる段階とも限りません。検査の適期と受診サインだけ整理しましょう」",
+  in:["受診勧奨/情報提供の枠＋禁止事項・安全発火条件を組込み","サーバー側でキー保持のプロキシ経由"],out:["症状からの疾患推定（SaMD領域）","フロントへのAPIキー直書き"]},
+ {id:"kit",wave:2,name:"検査キット／連携",tag:"検査到達",kind:"concept",
+  desc:"相談からそのまま検査・受診へ橋を架ける。提携・規制が絡むので、まずは“案内”から。",
+  ex:"「お近くで検査できる場所／郵送検査の選択肢／受診の流れ」を提示。",
+  in:["外部の検査機関・窓口へのリンク集／案内"],out:["キット決済・配送の内製","検査機関との直接データ連携"]},
+ {id:"peer",wave:2,name:"ピア規範メッセージ",tag:"誘引（補助）",kind:"concept",
+  desc:"検査を「できる人の嗜み」として見せる。ただし効果はエビデンス上小さく文脈依存なので単独では使わない。",
+  ex:"「高頻度に出会いがある人ほど、検査ルーティンを持つと後が楽」",
+  in:["検査リマインド・台本と束ねた補助的な一言"],out:["「みんなやってます」型（逆効果）","単独施策化"]},
+ {id:"rehearsal",wave:3,name:"セーフティ・リハーサル",tag:"性のKYT・会話の事前訓練",kind:"go"},
+ {id:"before",wave:3,name:"行為前モード（夜の天気予報）",tag:"事前に開く",kind:"concept",
+  desc:"“行為前”に開くのが最大の差別化。30秒で「今夜の備え」を天気予報のように。最も独自だがリスク補償・炎上線に最も近く、設計合意が前提。",
+  ex:"「今夜の備え：新規相手＋飲酒予定。コンドーム携帯／翌朝チェックイン推奨／断る台詞を1つ仕込んでおくと安心」",
+  in:["（後Waveで）リスク補償を起こさない設計を固めた上で、中立な“備え”チェックのみ"],out:["“攻略”“上手く遊ぶ”的表現／無敵感を与える表現","未成年向けの提供"]},
+ {id:"notify",wave:3,name:"パートナー通知支援",tag:"拡大防止",kind:"concept",
+  desc:"感染拡大防止に直接効くが、法務・悪用・PIIの表面が最大。だから縮小版から。",
+  ex:"「（匿名）最近お会いした者です。念のため検査をおすすめします。責めるためではありません」を生成。",
+  in:["文面を生成→本人が自分のSMS/メールで送る（PIIを通さない）"],out:["完全匿名の代理送信（虚偽通知・嫌がらせ・PII管理）","医療機関経由通知"]},
+ {id:"camo",wave:3,name:"カモフラUI・緊急退避",tag:"安全",kind:"concept",
+  desc:"スマホを見られること自体がリスクの人向け。最小限の履歴オフはWave1土台へ前倒し、フル機能はここ。",
+  ex:"アイコンを天気/メモ風に偽装、通知文をぼかす、ワンタップで無害画面、被支配・性暴力疑い時は安全導線へ。",
+  in:["フルのカモフラ（偽装・退避導線）"],out:["完全な秘匿の“保証”（過信を生む）","単独での安全保証"]},
 ];
-const TIMINGS = [
-  { id:"today",    label:"今日・昨日", pos:0.1 },
-  { id:"fewdays",  label:"2〜3日前", pos:0.3 },
-  { id:"week",     label:"1週間くらい前", pos:0.55 },
-  { id:"twoweeks", label:"2週間以上前", pos:0.85 },
-  { id:"unknown",  label:"よく覚えていない", pos:0.4 },
-];
-const PANEL = [
-  ["今日できること","症状がなければ、検査できる日をカレンダーに置くだけでOK。今日はそれ1つで十分。"],
-  ["まだ分からないこと","今すぐ検査しても、時期が早いと正しく出ないことがある。「今は判断が早い」だけで、悪い結果という意味ではない。"],
-  ["受診を急ぐサイン","強い痛み・出血・発熱・できものの急な悪化などがあれば、適期を待たずに受診を。"],
-  ["安心が近づく日","上のタイムラインの目安あたりが、不安をかなり整理できる日。それまでは1日1分の確認だけ。"],
-  ["不安が強いとき","検索を繰り返すより、深呼吸して「次の確認日」を見る。つらさが続くなら相談窓口へ。"],
-];
+const stage=document.getElementById("stage"),dock=document.getElementById("dock"),backBtn=document.getElementById("back");
+const S={screen:"hub",persona:null,card:null,timing:null,messages:[],busy:false,memo:{hard:[]},neg:{},scr:{},refuse:{saved:[]},quiz:{i:0,plan:0,worry:0},log:[],reh:{}};
+const esc=s=>(""+s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+backBtn.onclick=()=>back();
+function back(){
+ if(S.screen==="chat"){S.screen="companion";return render();}
+ if(S.screen==="companion"){S.screen=(S.card==="anxious"||S.card==="timing")?"timing":"cards";return render();}
+ if(S.screen==="timing"){S.screen="cards";return render();}
+ if(S.screen==="cards"){S.screen="flowintro";return render();}
+ if(S.screen==="show2"){S.screen="show";return render();}
+ go("hub");
+}
+function go(s){S.screen=s;render();}
+function render(){dock.innerHTML="";backBtn.style.visibility=S.screen==="hub"?"hidden":"visible";
+ const f={hub:hub,flowintro:flowIntro,cards:cards,timing:timing,companion:companion,chat:chat,
+  memo:memo,negative:negative,script:script,refuse:refuse,show:showList,show2:showBig,quiz:quiz,log:logScreen,rehearsal:rehearsal,concept:concept}[S.screen];
+ f();}
+function wire(sel,fn){stage.querySelectorAll(sel).forEach(fn);}
 
-const state = { screen:"intro", persona:null, card:null, timing:null, messages:[], busy:false };
-const stage = document.getElementById("stage");
-const dock  = document.getElementById("dock");
-const esc = (s)=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-
-document.getElementById("back").onclick = reset;
-document.getElementById("info").onclick = openModal;
-
-function reset(){ state.screen="intro"; state.persona=null; state.card=null; state.timing=null; state.messages=[]; state.busy=false; dock.innerHTML=""; render(); }
-
-function render(){
-  dock.innerHTML = "";
-  if (state.screen==="intro")     return renderIntro();
-  if (state.screen==="cards")     return renderCards();
-  if (state.screen==="timing")    return renderTiming();
-  if (state.screen==="companion") return renderCompanion();
-  if (state.screen==="chat")      return renderChat();
+/* ---------- HUB ---------- */
+function hub(){
+ const groups=[1,2,3].map(w=>{
+  const cards=FEATURES.filter(x=>x.wave===w).map(x=>`<button class="fcard" data-id="${x.id}">
+    <div class="fcard-top"><span class="fname">${x.name}</span>
+     <span class="badge ${x.kind==="go"?"go":"concept"}">${x.kind==="go"?"操作可":"構想"}</span></div>
+    <span class="ftag">${x.tag}</span></button>`).join("");
+  const col=w===1?"--w1":w===2?"--w2":"--w3";
+  const sub=w===1?"まず出す背骨":w===2?"エンジンに乗る拡張":"花形（要・調整）";
+  return `<div class="wave-sec"><div class="wave-head"><span class="wdot" style="background:var(${col})"></span>
+    <span class="wlabel">WAVE ${w} ・ ${sub}</span></div>${cards}</div>`;
+ }).join("");
+ stage.innerHTML=`<section class="pad">
+   <p class="eyebrow">デモ集（AI非接続モック）</p>
+   <h1 class="h1">触って試せる、<br>機能デモ集。</h1>
+   <p class="lead">気になる機能をタップ。「操作可」は実際に動き、「構想」は中身と“最初に出す縮小スコープ”を表示します。</p>
+   ${groups}
+   <p class="fine">※ デモ用。AIには接続していません。応答は流れを見せるための台本です。診断ではありません。</p>
+ </section>`;
+ wire(".fcard",b=>b.onclick=()=>{const x=FEATURES.find(f=>f.id===b.dataset.id);
+  if(x.kind==="concept"){S.concept=x;go("concept");}
+  else if(x.id==="flow"){go("flowintro");}
+  else go(x.id);});
 }
 
-function renderIntro(){
-  const tiles = Object.entries(PERSONAS).map(([k,p])=>`
-    <button class="tile" data-p="${k}">
-      <span class="tile-emoji">${p.emoji}</span>
-      <span class="tile-label">${p.label}</span>
-      <span class="tile-hint">${p.hint}</span>
-    </button>`).join("");
-  stage.innerHTML = `<section class="pad">
-    <p class="eyebrow">夜の、静かな伴走役</p>
-    <h1 class="display">全部を<br>思い出さなくていい。</h1>
-    <p class="lead">何をしたかは聞きません。これから不安と害を減らすことだけ、一緒に。今日はどんなふうに話したいですか？</p>
-    <div class="grid">${tiles}</div>
-    <p class="fine">※ デモ用モック版（AIには接続していません）。応答は流れを見せるための台本です。</p>
+/* ---------- 相談フロー ---------- */
+function flowIntro(){
+ const tiles=Object.entries(PERSONAS).map(([k,p])=>`<button class="row" data-p="${k}">${p.emoji}　${p.label}</button>`).join("");
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">相談フロー｜トーン選択</p>
+  <h2 class="h2">今日はどんなふうに話したい？</h2>
+  <p class="lead">属性は聞きません。語り口を選ぶだけ。</p>${tiles}</section>`;
+ wire(".row",b=>b.onclick=()=>{S.persona=b.dataset.p;go("cards");});
+}
+const CARDS=[{id:"anxious",l:"ちょっと不安",s:"なんとなく心配で開いた"},{id:"timing",l:"検査のタイミングを知りたい",s:"いつ調べれば"},
+ {id:"symptom",l:"気になる症状がある",s:"違和感・痛みなど"},{id:"talk",l:"相手にどう言うか迷う",s:""},{id:"silent",l:"何も言いたくないけど助けて",s:""}];
+function cards(){
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">非告白入口</p>
+  <h2 class="h2">今、何に近いですか？</h2><p class="lead">近いものを1つ。詳しい説明はいりません。</p>
+  ${CARDS.map(c=>`<button class="row" data-c="${c.id}"><b>${c.l}</b>${c.s?`<br><span style="color:var(--muted);font-size:12px">${c.s}</span>`:""}</button>`).join("")}</section>`;
+ wire(".row",b=>b.onclick=()=>{S.card=b.dataset.c;
+  if(S.card==="anxious"||S.card==="timing")go("timing");else startChat();});
+}
+const TIMINGS=[{id:"today",l:"今日・昨日",p:.1},{id:"few",l:"2〜3日前",p:.3},{id:"week",l:"1週間くらい前",p:.55},{id:"two",l:"2週間以上前",p:.85},{id:"unk",l:"よく覚えていない",p:.4}];
+function timing(){
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">${CARDS.find(c=>c.id===S.card).l}</p>
+  <h2 class="h2">心当たりは、だいたいいつ頃？</h2><p class="lead">時期だけで大丈夫。覚えていなくても進めます。</p>
+  ${TIMINGS.map(t=>`<button class="row" data-t="${t.id}"><b>${t.l}</b></button>`).join("")}</section>`;
+ wire(".row",b=>b.onclick=()=>{S.timing=b.dataset.t;go("companion");});
+}
+function companion(){
+ const t=TIMINGS.find(x=>x.id===S.timing),pos=(t?t.p:.3)*100;
+ const P=[["今日できること","症状がなければ、検査できる日をカレンダーに置くだけでOK。今日はそれ1つで十分。"],
+  ["まだ分からないこと","今すぐ検査しても、時期が早いと正しく出ないことがある。「今は判断が早い」だけで、悪い結果ではない。"],
+  ["受診を急ぐサイン","強い痛み・出血・発熱・できものの急な悪化があれば、適期を待たずに受診を。"],
+  ["安心が近づく日","下の目安あたりが、不安をかなり整理できる日。それまでは1日1分の確認だけ。"],
+  ["不安が強いとき","検索を繰り返すより深呼吸して「次の確認日」を見る。つらさが続くなら相談窓口へ。"]];
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">ウィンドウ期間ナビ</p>
+  <h2 class="h2">待つ時間を、一人にしない。</h2>
+  <div class="horizon"><div class="hband"></div>
+   <div class="hmark" style="left:${pos}%"><span class="dot"></span><span class="you">今ここ</span></div>
+   <div class="hlabels"><span>今夜（不安大）</span><span>安心が近づく日</span></div></div>
+  <p class="fine">※ 目安のイメージです。検査できる時期は感染の種類で異なり、正確な適期は医療機関で確認を。</p>
+  <div class="panel">${P.map(p=>`<div class="pi"><div class="pt">${p[0]}</div><div class="pd">${p[1]}</div></div>`).join("")}</div>
+  <button class="cta" id="toChat">気になることを話す</button></section>`;
+ document.getElementById("toChat").onclick=startChat;
+}
+function startChat(){S.messages=[{role:"assistant",content:opener()}];go("chat");}
+function chat(){
+ stage.innerHTML=`<section class="pad" style="padding-top:12px"><div class="bubbles" id="bb"></div></section>`;
+ const bb=document.getElementById("bb");S.messages.forEach(m=>bb.appendChild(bub(m.role,m.content)));
+ dock.innerHTML=`<div class="composer"><input class="field" id="fld" placeholder="思っていることを、そのまま"/>
+   <button class="send" id="snd">送る</button></div>
+   <div class="disc"><span class="pill">デモ用モック応答</span> 診断ではありません。つらさが続くときは相談窓口へ。</div>`;
+ const fld=document.getElementById("fld");document.getElementById("snd").onclick=()=>sendMock(fld);
+ fld.onkeydown=e=>{if(e.key==="Enter")sendMock(fld);};scrollB();
+}
+function bub(r,t){const d=document.createElement("div");d.className="bubble "+r;d.textContent=t;return d;}
+function scrollB(){stage.scrollTop=stage.scrollHeight;}
+function sendMock(fld){const t=fld.value.trim();if(!t||S.busy)return;
+ const bb=document.getElementById("bb");S.messages.push({role:"user",content:t});bb.appendChild(bub("user",t));fld.value="";S.busy=true;
+ const ty=document.createElement("div");ty.className="bubble assistant typing";ty.innerHTML="<span></span><span></span><span></span>";bb.appendChild(ty);scrollB();
+ const r=reply(t);setTimeout(()=>{ty.remove();S.messages.push({role:"assistant",content:r});bb.appendChild(bub("assistant",r));S.busy=false;scrollB();},700+Math.random()*400);
+}
+function lead(p,d){if(d)return({fact:"",senpai:"おう、よく言ってくれた。",hoken:"つらいですよね。",friend:"うん、しんどいね。"})[p]||"";
+ return({fact:"",senpai:"うん。",hoken:"そうですね。",friend:"そっか。"})[p]||"";}
+function reply(t){const p=S.persona,has=re=>re.test(t);
+ if(has(/死に|消えたい|もう無理|限界/))return lead(p,1)+"その気持ちを一人で抱えなくて大丈夫。いまは検査の話より、あなたの安全がいちばん大事。信頼できる人や相談窓口に声をかけてほしい。";
+ if(S.card==="symptom"||has(/痛|かゆ|でき(もの|物)|出血|発熱|熱が|しこり|ただれ|違和感|おりもの|腫れ/))
+  return lead(p)+"症状があるなら、検査の適期を待つより受診を優先したい。今日の一手は「行ける医療機関を1つ決める」だけでOK。\n・原因はここでは判断しません（診断はしない）。\n・強い痛み・出血・発熱・急な悪化があれば早めに。";
+ if(has(/相手|パートナー|彼|言う|伝え|連絡|どう言/))
+  return lead(p)+"責める言い方にしないのがコツ。例：\n「あなたを疑ってるわけじゃなくて、お互い安心したいから一緒に検査しよう。私も受けるよ」\n関係（恋人/一度きり 等）を教えてくれたら言い回しを合わせます。";
+ if(has(/陰性|大丈夫|平気|問題な|結果/))
+  return lead(p)+"陰性は安心材料。ただ「その時点・その項目」の話で、時期が早ければ言い切れず、含まれない感染症もある。次にいつ・何を確認するか1つ決めておこう。";
+ if(has(/めんど|面倒|やりたくな|だるい/))return lead(p)+"わかる。じゃあ今日は1つだけ。「検査できる日をカレンダーに入れる」、それだけでいい。";
+ if(has(/検査|いつ|タイミング|調べ|期間/))
+  return lead(p)+"検査できる時期は感染の種類で違って、多くは数週間が目安。今日は「検査できる日をカレンダーに置く」だけでOK。正確な適期は検査機関で確認しよう。";
+ if(has(/不安|こわ|怖|眠れ|つら|しんど|落ち着か/))
+  return lead(p)+"その不安は自然なこと。検索を繰り返すより、いまは「次の確認日」を決めて、そこまでは1日1分だけ見る、にしよう。つらさが続くなら相談窓口も使ってね。";
+ return lead(p)+"なるほど。もう少し教えて——いま一番近いのは、検査の時期・体のこと・相手に言うこと、どれ？　近いものから次の一手を1つ出すよ。";
+}
+function opener(){const p=S.persona;
+ if(S.card==="symptom")return"症状があるんだね。まず1つだけ。強い痛み・出血・発熱や急な悪化があるなら、適期を待たず受診を優先して。今の様子、少しだけ教えて（無理に詳しく言わなくていい）。";
+ if(S.card==="talk")return"相手にどう言うか、一緒に言葉を作ろう。責める言い方にならないように整える。関係（恋人・一度きり等）と、伝えたいことだけ教えて。";
+ if(S.card==="silent")return"うん、言葉にしなくて大丈夫。全部思い出さなくていい。今いちばん近いのは——不安？体の心配？誰かに言うか迷ってる？";
+ return({fact:"了解。不安を事実と段取りに変えていく。知りたいのは検査の時期？それとも今日できること？",
+  senpai:"おう、よく開いた。説教はしない。モヤモヤを「いつ・何をするか」に変えていこ。気になるのは検査のタイミング？体の感じ？",
+  hoken:"よく来てくれました。落ち着いて一つずつ。全部思い出す必要はありません。気になるのは検査の時期ですか？体のことですか？",
+  friend:"来てくれてよかった。茶化さないし引かないよ。気になってるのは検査のこと？体のこと？"})[p];
+}
+
+/* ---------- 受診支援メモ ---------- */
+function chipGroup(items,sel,multi){return items.map(it=>`<button class="chip ${(multi?sel.includes(it):sel===it)?"sel":""}" data-v="${it}">${it}</button>`).join("");}
+function memo(){
+ const m=S.memo;
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">受診支援メモ</p>
+  <h2 class="h2">医師に見せる30秒メモ</h2><p class="lead">タップで選ぶだけ。自由入力はいりません。</p>
+  <div class="q">いちばんの困りごとは？</div><div class="chips" id="g1">${chipGroup(["排尿時の痛み","おりもの・分泌物","できもの・違和感","症状はないが不安"],m.trouble||"")}</div>
+  <div class="q">いつ頃から／心当たりは？</div><div class="chips" id="g2">${chipGroup(["今日・昨日から","数日前から","1週間以上前","よく分からない"],m.since||"")}</div>
+  <div class="q">伝えにくいことは？（複数可）</div><div class="chips" id="g3">${chipGroup(["性行為の話をするのが不安","受付で言葉が詰まる"],m.hard,true)}</div>
+  <button class="cta" id="mk">メモを作る</button><div id="mout"></div></section>`;
+ wire("#g1 .chip",b=>b.onclick=()=>{m.trouble=b.dataset.v;memo();});
+ wire("#g2 .chip",b=>b.onclick=()=>{m.since=b.dataset.v;memo();});
+ wire("#g3 .chip",b=>b.onclick=()=>{const v=b.dataset.v;m.hard=m.hard.includes(v)?m.hard.filter(x=>x!==v):[...m.hard,v];memo();});
+ document.getElementById("mk").onclick=()=>{
+  const o=document.getElementById("mout");
+  o.innerHTML=`<div class="outcard"><div class="ot">医師に見せるメモ</div>・相談内容：${m.trouble||"（未選択）"}${m.trouble&&m.trouble!=="症状はないが不安"?"／不安":""}
+・経過：${m.since||"（未選択）"}
+・希望：性感染症の検査相談（クラミジア・淋菌・梅毒・HIV 等は医師と相談）${m.hard.length?`
+・伝えにくい点：${m.hard.join("、")}`:""}
+
+この画面を、受付や診察でそのまま見せればOK。</div>`;
+  o.scrollIntoView({behavior:"smooth"});
+ };
+}
+
+/* ---------- 陰性翻訳 ---------- */
+function negative(){
+ const n=S.neg;
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">陰性翻訳</p>
+  <h2 class="h2">その陰性、どこまで言える？</h2><p class="lead">2つ選ぶと、正しい読み方を出します。</p>
+  <div class="q">心当たりから、検査までどのくらい？</div><div class="chips" id="g1">${chipGroup(["数日以内","1〜2週間","3週間以上","まだ受けてない"],n.when||"")}</div>
+  <div class="q">何を調べたか確認した？</div><div class="chips" id="g2">${chipGroup(["はい","いいえ","わからない"],n.items||"")}</div>
+  <button class="cta" id="mk">読み方を見る</button><div id="nout"></div></section>`;
+ wire("#g1 .chip",b=>b.onclick=()=>{n.when=b.dataset.v;negative();});
+ wire("#g2 .chip",b=>b.onclick=()=>{n.items=b.dataset.v;negative();});
+ document.getElementById("mk").onclick=()=>{
+  let core={"数日以内":"この陰性は“早すぎる”可能性。感染初期は出ないことがあり、悪い結果という意味ではないけれど、まだ言い切れません。適期にもう一度。",
+   "1〜2週間":"クラミジア等は見え始める時期。ただ梅毒・HIVは時期が早い場合があり、項目と時期を医療者に確認するのが安全。",
+   "3週間以上":"多くの項目で結果が安定してくる時期。ただし“今回調べた項目・その時点”の話であることは変わりません。",
+   "まだ受けてない":"まだ結果がない段階。今は適期を待ちつつ、受診を急ぐサインだけ確認しておきましょう。"}[n.when]||"まず時期を選んでください。";
+  let it=(n.items==="いいえ"||n.items==="わからない")?"\n検査に含まれていない感染症があるかも。何を調べたか医療機関で確認を。":"";
+  document.getElementById("nout").innerHTML=`<div class="outcard"><div class="ot">読み方</div>${core}${it}
+
+陰性≠無敵。次にいつ・何を確認するか1つ決めておこう。
+クリニックでは「いつの行為について、何の項目を調べたか」を聞くと確実です。</div>`;
+  document.getElementById("nout").scrollIntoView({behavior:"smooth"});
+ };
+}
+
+/* ---------- 関係性別スクリプト ---------- */
+function script(){
+ const s=S.scr;
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">関係性別スクリプト</p>
+  <h2 class="h2">責めない言い回しを作る</h2><p class="lead">相手・伝えたいこと・トーンを選ぶだけ。</p>
+  <div class="q">相手は？</div><div class="chips" id="g1">${chipGroup(["恋人","一度きり","元パートナー","配偶者"],s.rel||"")}</div>
+  <div class="q">伝えたいことは？</div><div class="chips" id="g2">${chipGroup(["一緒に検査したい","コンドームを使いたい","感染の可能性を伝えたい"],s.goal||"")}</div>
+  <div class="q">トーンは？</div><div class="chips" id="g3">${chipGroup(["やわらかめ","事務的"],s.tone||"")}</div>
+  <button class="cta" id="mk">文面を作る</button><div id="sout"></div></section>`;
+ wire("#g1 .chip",b=>b.onclick=()=>{s.rel=b.dataset.v;script();});
+ wire("#g2 .chip",b=>b.onclick=()=>{s.goal=b.dataset.v;script();});
+ wire("#g3 .chip",b=>b.onclick=()=>{s.tone=b.dataset.v;script();});
+ document.getElementById("mk").onclick=()=>{
+  const soft=s.tone!=="事務的";
+  const G={"一緒に検査したい":soft?"あなたを疑ってるわけじゃなくて、お互い安心したいから一緒に検査しない？私も受けるよ。":"念のため、お互い一度検査しておきたい。自分も受けます。",
+   "コンドームを使いたい":soft?"気持ちよく過ごしたいからこそ、今日はコンドーム使いたいな。お互いのためにね。":"コンドームは使う方針でお願いします。",
+   "感染の可能性を伝えたい":soft?"責めたいわけじゃないんだけど、念のため伝えておきたいことがあって。お互い検査して安心しておこう。":"念のため検査をおすすめします。責任を問う意図はありません。"}[s.goal]||"";
+  const pre={"元パートナー":soft?"久しぶりにごめんね。":"連絡失礼します。","配偶者":"","恋人":"","一度きり":soft?"先日はありがとう。":""}[s.rel]||"";
+  document.getElementById("sout").innerHTML=`<div class="outcard"><div class="ot">${s.rel||""}向け・${s.tone||""}</div>${pre?pre+"\n":""}${G||"選択してください。"}</div>`;
+  document.getElementById("sout").scrollIntoView({behavior:"smooth"});
+ };
+}
+
+/* ---------- 断る台詞 ---------- */
+const REFUSE={"ゴムなしを求められた":{soft:["ゴムなしはしないって決めてるんだ。そこだけは変えたくないな。","それは無理。でも一緒にいるのは楽しいよ。"],hard:["ゴムなしはしない。これは譲れない。"]},
+ "酔ってて判断が鈍い":{soft:["今日けっこう飲んだから、また今度ちゃんとしたいな。","酔ってるときはやめておきたいんだ。"],hard:["今日はしない。判断が鈍ってるから。"]},
+ "今日はやめたい":{soft:["今日はここまでにしよ。一緒にいられて嬉しい。","気持ちは嬉しいけど、今日はやめておくね。"],hard:["今日はしない。"]},
+ "初対面で不安":{soft:["まだ会ったばかりだから、今日はゆっくりにしたいな。","検査してからの方がお互い安心だと思う。"],hard:["今日はしない。検査してからにしたい。"]}};
+function refuse(){
+ const r=S.refuse;
+ const scenes=Object.keys(REFUSE);
+ const lines=r.scene?(REFUSE[r.scene][r.tone==="はっきり"?"hard":"soft"]):[];
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">断る台詞／Safe Word</p>
+  <h2 class="h2">止める言葉を、先に持っておく</h2><p class="lead">場面を選ぶと候補が出ます。気に入ったらカードに保存。</p>
+  <div class="q">場面は？</div><div class="chips" id="g1">${chipGroup(scenes,r.scene||"")}</div>
+  <div class="q">トーン</div><div class="chips" id="g2">${chipGroup(["やわらかめ","はっきり"],r.tone||"やわらかめ")}</div>
+  ${lines.length?`<div class="q">候補</div>${lines.map((l,i)=>`<div class="outcard" style="margin-top:8px"><div>${l}</div>
+    <button class="chip" style="margin-top:10px" data-save="${esc(l)}">＋ カードに保存</button></div>`).join("")}`:""}
+  ${r.saved.length?`<div class="q">マイカード（${r.saved.length}）</div>${r.saved.map(l=>`<div class="row" style="cursor:default">★ ${l}</div>`).join("")}`:""}
   </section>`;
-  stage.querySelectorAll(".tile").forEach(b=> b.onclick=()=>{ state.persona=b.dataset.p; state.screen="cards"; render(); });
+ wire("#g1 .chip",b=>b.onclick=()=>{r.scene=b.dataset.v;refuse();});
+ wire("#g2 .chip",b=>b.onclick=()=>{r.tone=b.dataset.v;refuse();});
+ wire("[data-save]",b=>b.onclick=()=>{const l=b.getAttribute("data-save");if(!r.saved.includes(l))r.saved.push(l);refuse();});
 }
 
-function renderCards(){
-  const rows = CARDS.map(c=>`<button class="row" data-c="${c.id}"><span class="row-main">${c.label}</span><span class="row-sub">${c.sub}</span></button>`).join("");
-  stage.innerHTML = `<section class="pad">
-    <p class="eyebrow">入口</p>
-    <h2 class="sub">今、何に近いですか？</h2>
-    <p class="lead">近いものを1つ。詳しい説明はいりません。</p>
-    <div class="stack">${rows}</div>
-  </section>`;
-  stage.querySelectorAll(".row").forEach(b=> b.onclick=()=>{
-    const c = CARDS.find(x=>x.id===b.dataset.c); state.card=c.id;
-    if (c.flow==="window") { state.screen="timing"; render(); } else startChat();
-  });
+/* ---------- 相手に見せるミニ画面 ---------- */
+const SHOW=["私は、コンドームなしではしません。","これは相手を疑うためでなく、お互いの健康を守るためです。","検査してからの方が、お互い安心だと思う。","今日は飲んでいて判断が鈍いので、性行為はやめておきます。","今日はここまでにします。"];
+function showList(){
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">相手に見せるミニ画面</p>
+  <h2 class="h2">言葉が出ないとき、画面で。</h2><p class="lead">タップすると大きく表示。相手にそのまま見せられます。</p>
+  ${SHOW.map((m,i)=>`<button class="row" data-i="${i}">${m}</button>`).join("")}</section>`;
+ wire(".row",b=>b.onclick=()=>{S.scr.showMsg=SHOW[+b.dataset.i];go("show2");});
+}
+function showBig(){
+ stage.innerHTML=`<div class="bigwrap"><div class="bigmsg">${S.scr.showMsg}</div></div>`;
+ dock.innerHTML=`<div style="padding:12px 16px"><button class="cta ghost2" id="bk">＜ 戻る</button></div>`;
+ document.getElementById("bk").onclick=()=>go("show");
 }
 
-function renderTiming(){
-  const c = CARDS.find(x=>x.id===state.card);
-  const rows = TIMINGS.map(t=>`<button class="row" data-t="${t.id}"><span class="row-main">${t.label}</span></button>`).join("");
-  stage.innerHTML = `<section class="pad">
-    <p class="eyebrow">${c?c.label:""}</p>
-    <h2 class="sub">心当たりは、だいたいいつ頃？</h2>
-    <p class="lead">時期だけで大丈夫。何があったかは聞きません。覚えていなくても進めます。</p>
-    <div class="stack">${rows}</div>
-  </section>`;
-  stage.querySelectorAll(".row").forEach(b=> b.onclick=()=>{ state.timing=b.dataset.t; state.screen="companion"; render(); });
+/* ---------- 行動タイプ別診断 ---------- */
+const QQ=[{q:"出かける前に準備を考えるほう？",a:[["その場のノリで動く","plan-"],["わりと先に考える","plan+"]]},
+ {q:"気になることがあると…",a:[["あとから検索が止まらない","worry+"],["まあ大丈夫と思える","worry-"]]},
+ {q:"相手に合わせがち？",a:[["つい合わせてしまう","plan-"],["自分の線は守れる","plan+"]]}];
+function quiz(){
+ const z=S.quiz;
+ if(z.i>=QQ.length){
+  const planType=z.plan>=0?"準備できる":"ノリ優先";const worryType=z.worry>0?"あとで不安":"楽観";
+  const tip=z.worry>0?"後から不安が強くなりやすいので、行く前の30秒チェックと“次の確認日”を決めておくと楽。":
+   (z.plan<0?"その場で流されやすいので、断る台詞を1つだけ仕込んでおくと効きます。":"まずは検査ルーティンを1つ生活に置くところから。");
+  stage.innerHTML=`<section class="pad"><p class="eyebrow">行動タイプ別診断</p>
+   <h2 class="h2">あなたの傾向</h2>
+   <div class="outcard"><div class="ot">タイプ（傾向）</div>「${planType} × ${worryType}」タイプ
+
+これは良し悪しの評価ではなく“傾向”です。
+次の一手：${tip}</div>
+   <button class="cta" id="re">もう一度</button></section>`;
+  document.getElementById("re").onclick=()=>{S.quiz={i:0,plan:0,worry:0};quiz();};return;
+ }
+ const cur=QQ[z.i];
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">行動タイプ別診断（${z.i+1}/${QQ.length}）</p>
+  <h2 class="h2">${cur.q}</h2>${cur.a.map((a,i)=>`<button class="row" data-k="${a[1]}">${a[0]}</button>`).join("")}
+  <p class="fine">病名でなく“傾向”を見るだけ。レッテルは貼りません。</p></section>`;
+ wire(".row",b=>b.onclick=()=>{const k=b.dataset.k;if(k==="plan+")z.plan++;if(k==="plan-")z.plan--;if(k==="worry+")z.worry++;if(k==="worry-")z.worry--;z.i++;quiz();});
 }
 
-function renderCompanion(){
-  const t = TIMINGS.find(x=>x.id===state.timing);
-  const pos = (t?t.pos:0.3)*100;
-  const panel = PANEL.map(p=>`<div class="panel-item"><div class="panel-t">${p[0]}</div><div class="panel-d">${p[1]}</div></div>`).join("");
-  stage.innerHTML = `<section class="pad">
-    <p class="eyebrow">ウィンドウ期間ナビ</p>
-    <h2 class="sub">待つ時間を、<br>一人にしない。</h2>
-    <div class="horizon">
-      <div class="horizon-band"></div>
-      <div class="horizon-marker" style="left:${pos}%"><span class="dot"></span><span class="you">今ここ</span></div>
-      <div class="horizon-labels"><span>今夜（不安が大きい）</span><span>安心が近づく日</span></div>
-    </div>
-    <p class="fine">※ あくまで目安のイメージです。検査できる時期は感染の種類で異なり（多くは数週間が目安）、正確な適期は医療機関・検査機関で確認してください。</p>
-    <div class="panel">${panel}</div>
-    <div class="cta-row">
-      <button class="cta" id="toChat">気になることを話す</button>
-      <button class="cta secondary" id="toCards">入口に戻る</button>
-    </div>
-    <p class="fine">毎日1分の確認だけ続けましょう。次の確認日まで、検索より深呼吸を。</p>
-  </section>`;
-  document.getElementById("toChat").onclick = startChat;
-  document.getElementById("toCards").onclick = ()=>{ state.screen="cards"; render(); };
+/* ---------- 安全行動ログ ---------- */
+const ACTS=["検査日を確認した","受診メモを作った","検査した","結果を確認した","相手に伝えた"];
+function logScreen(){
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">安全行動ログ</p>
+  <h2 class="h2">安全“行動”だけ、ワンタップ。</h2><p class="lead">性行為の内容は記録しません。やった安全行動だけ残します。</p>
+  <div class="counter">今回の安全行動：${S.log.length}件</div>
+  <div class="chips">${ACTS.map(a=>`<button class="chip" data-a="${a}">＋ ${a}</button>`).join("")}</div>
+  ${S.log.length?`<div class="q">記録</div>${S.log.slice().reverse().map(e=>`<div class="logrow"><span>${e.a}</span><span class="t">${e.t}</span></div>`).join("")}
+   <button class="cta ghost2" id="clr">記録をクリア</button>`:""}</section>`;
+ wire(".chip",b=>b.onclick=()=>{const d=new Date();S.log.push({a:b.dataset.a,t:d.getHours()+":"+("0"+d.getMinutes()).slice(-2)});logScreen();});
+ const c=document.getElementById("clr");if(c)c.onclick=()=>{S.log=[];logScreen();};
 }
 
-function startChat(){
-  state.messages = [{ role:"assistant", content: openerFor(state.card, state.persona) }];
-  state.screen = "chat";
-  render();
+/* ---------- セーフティ・リハーサル ---------- */
+const SCEN={"検査をお願いしたら不機嫌に":"えっ、俺のこと疑ってんの？","「俺は大丈夫」と言われた":"大丈夫だって、今まで何ともなかったし。","ゴムを渋られた":"ゴムなしの方が気持ちいいじゃん、今日だけ。"};
+function rehearsal(){
+ const r=S.reh;
+ if(!r.scene){
+  stage.innerHTML=`<section class="pad"><p class="eyebrow">セーフティ・リハーサル（性のKYT）</p>
+   <h2 class="h2">相手の反応を、先に練習。</h2><p class="lead">相手役をモックが演じます。返してみて、フィードバックを受け取れます。</p>
+   ${Object.keys(SCEN).map(s=>`<button class="row" data-s="${s}">${s}</button>`).join("")}</section>`;
+  wire(".row",b=>b.onclick=()=>{S.reh={scene:b.dataset.s,msgs:[{role:"assistant",content:"相手役："+SCEN[b.dataset.s]}]};rehearsal();});
+  return;
+ }
+ stage.innerHTML=`<section class="pad" style="padding-top:12px"><p class="eyebrow">場面：${r.scene}</p>
+   <div class="bubbles" id="rb"></div></section>`;
+ const rb=document.getElementById("rb");r.msgs.forEach(m=>rb.appendChild(bub(m.role,m.content)));
+ dock.innerHTML=`<div class="composer"><input class="field" id="rf" placeholder="あなたの返しを入力"/>
+   <button class="send" id="rs">返す</button></div>
+   <div class="disc"><span class="pill">モック</span> 返し方のクセに気づくための練習です。<br><button class="ghost" id="rother" style="margin-top:4px">別の場面を試す</button></div>`;
+ document.getElementById("rs").onclick=rehSend;document.getElementById("rf").onkeydown=e=>{if(e.key==="Enter")rehSend();};
+ document.getElementById("rother").onclick=()=>{S.reh={};rehearsal();};
+ stage.scrollTop=stage.scrollHeight;
+}
+function rehSend(){
+ const f=document.getElementById("rf"),t=f.value.trim();if(!t)return;
+ const r=S.reh,rb=document.getElementById("rb");r.msgs.push({role:"user",content:t});rb.appendChild(bub("user",t));f.value="";
+ let fb;
+ if(/疑|お前|なんで|ふざけ|最低/.test(t))fb="フィードバック：少し“責め”に聞こえるかも。『あなたが悪いんじゃなくて、お互い安心したいから』と主語を自分にすると角が立ちにくい。";
+ else if(t.length<6||/わからない|どうしよ/.test(t))fb="フィードバック：気持ちは伝わるけど、もう少し具体的に。『私は〜したい／〜はしない』と一文で言い切ると強い。";
+ else if(/危ない|怖い|帰る|やめる/.test(t))fb="フィードバック：いい判断。危険を感じたら会話を続けるより“退避優先”でOK。";
+ else fb="フィードバック：いい返しです。責めずに自分の線を伝えられています。この調子。";
+ setTimeout(()=>{r.msgs.push({role:"assistant",content:fb});rb.appendChild(bub("assistant",fb));stage.scrollTop=stage.scrollHeight;},500);
 }
 
-function renderChat(){
-  stage.innerHTML = `<section class="chat"><div class="bubbles" id="bubbles"></div></section>`;
-  const wrap = document.getElementById("bubbles");
-  state.messages.forEach(m=> wrap.appendChild(bubble(m.role, m.content)));
-  dock.innerHTML = `
-    <div class="composer">
-      <input class="field" id="field" placeholder="思っていることを、そのまま" />
-      <button class="send" id="send">送る</button>
-    </div>
-    <div class="disclaimer"><span class="mockpill">デモ用モック応答</span><br>診断ではありません。気になる症状や強い不安が続くときは医療機関・相談窓口へ。</div>`;
-  const field = document.getElementById("field");
-  const sendBtn = document.getElementById("send");
-  const doSend = ()=> sendMock(field);
-  sendBtn.onclick = doSend;
-  field.onkeydown = (e)=>{ if(e.key==="Enter") doSend(); };
-  scrollChat();
-}
-
-function bubble(role, text){
-  const d = document.createElement("div");
-  d.className = "bubble " + role;
-  d.textContent = text;
-  return d;
-}
-function scrollChat(){ stage.scrollTop = stage.scrollHeight; }
-
-function sendMock(field){
-  const text = field.value.trim();
-  if (!text || state.busy) return;
-  const wrap = document.getElementById("bubbles");
-  state.messages.push({ role:"user", content:text });
-  wrap.appendChild(bubble("user", text));
-  field.value = "";
-  state.busy = true;
-  // typing indicator
-  const typing = document.createElement("div");
-  typing.className = "bubble assistant typing";
-  typing.innerHTML = "<span></span><span></span><span></span>";
-  wrap.appendChild(typing); scrollChat();
-  const reply = mockReply(text, state.persona, state.card);
-  setTimeout(()=>{
-    typing.remove();
-    state.messages.push({ role:"assistant", content:reply });
-    wrap.appendChild(bubble("assistant", reply));
-    state.busy = false; scrollChat();
-  }, 700 + Math.random()*500);
-}
-
-// ── 台本ロジック（設計原則：聞きすぎない・責めない・怖がらせない・次の一手だけ・診断しない）──
-function lead(persona, distress){
-  if (distress) return ({ fact:"", senpai:"おう、よく言ってくれた。", hoken:"つらいですよね。", friend:"うん、しんどいね。" })[persona]||"";
-  return ({ fact:"", senpai:"うん。", hoken:"そうですね。", friend:"そっか。" })[persona]||"";
-}
-function mockReply(text, persona, card){
-  const t = text;
-  const has = (re)=> re.test(t);
-  // 強い苦痛のサイン → まず受け止め、窓口へ（安全最優先）
-  if (has(/死に|消えたい|もう無理|生きてい|限界/)){
-    return lead(persona,true) + "その気持ちを一人で抱えなくて大丈夫。いまは検査の話より、あなたの安全がいちばん大事。信頼できる人や、いのちの電話などの相談窓口に、声をかけてみてほしい。ここはデモだけど、本番でも“ここでひとりにしない導線”を必ず入れます。";
-  }
-  // 症状
-  if (card==="symptom" || has(/痛|かゆ|でき(もの|物)|でもの|出血|血が|発熱|熱が|しこり|ただれ|違和感|おりもの|分泌|腫れ/)){
-    return lead(persona) + "症状があるなら、検査の適期を待つより受診を優先したい。今日の一手は「行ける医療機関を1つ決める」だけでOK。\n・まだ分からないこと：原因はここでは判断しません（診断はしない）。\n・急ぐサイン：強い痛み・出血・発熱・急な悪化があれば早めに。";
-  }
-  // 相手に伝える
-  if (has(/相手|パートナー|彼氏|彼女|旦那|妻|夫|セフレ|元カノ|元カレ|言う|伝え|連絡|どう言/)){
-    return lead(persona) + "責める言い方にしないのがコツ。たとえば——\n「あなたを疑ってるわけじゃなくて、お互い安心したいから一緒に検査しよう。私も受けるよ」\n相手との関係（恋人／一度きり など）を教えてくれたら、もう少し言い回しを合わせて整えます。";
-  }
-  // 陰性・大丈夫
-  if (has(/陰性|大丈夫|平気|問題な|セーフ|結果/)){
-    return lead(persona) + "陰性は安心材料。ただ「その時点・その項目について」の話で、時期が早ければまだ言い切れないし、検査に含まれていない感染症もある。\n次の一手は「次にいつ・何を確認するか」を1つだけ決めておくこと。陰性＝無敵、にはしないでおこう。";
-  }
-  // めんどう
-  if (has(/めんど|面倒|やりたくな|あとで|後で|だるい/)){
-    return lead(persona) + "わかる。じゃあ今日は1つだけ。「検査できる日をカレンダーに入れる」、それだけでいい。続きはまた今度で大丈夫。";
-  }
-  // 検査・時期
-  if (has(/検査|いつ|タイミング|調べ|何日|どのくらい|期間|受けれ|受けら/)){
-    return lead(persona) + "検査できる時期は感染の種類で違って、多くは数週間が目安。今日は「検査できる日をカレンダーに置く」だけでOK。正確な適期は検査機関か医療者で確認しよう。\n・今すぐ調べても早すぎると正しく出ないことがある＝悪い結果という意味じゃない。";
-  }
-  // 不安全般
-  if (has(/不安|こわ|怖|眠れ|寝れ|つら|しんど|落ち着か|パニック|そわそわ|気になって/)){
-    return lead(persona,false) + "その不安は自然なこと。検索を繰り返すより、いまは「次の確認日」を決めて、そこまでは1日1分だけ見る、にしよう。つらさが続くときは一人で抱えず、相談窓口も使ってね。";
-  }
-  // 短い相槌
-  if (has(/^(うん|はい|ありがと|サンキュ|了解|わかった|おけ|ok|OK)/)){
-    return lead(persona) + "うん、それでいい。今日はここまでで十分。気になったらまたいつでも。次の確認日だけ忘れずに。";
-  }
-  // デフォルト
-  return lead(persona) + "なるほど。もう少しだけ教えて——いま一番近いのは、検査の時期・体のこと・相手に言うこと、どれ？　近いものから、次の一手を1つだけ出すよ。（全部思い出さなくて大丈夫）";
-}
-
-function openerFor(card, p){
-  if (card==="symptom") return "症状があるんだね。まず大事なことを1つだけ。痛みや出血、発熱、できものが急に悪くなる感じがあるなら、検査適期を待たずに受診を優先してほしい。今の様子、少しだけ教えてくれる？（無理に詳しく言わなくて大丈夫）";
-  if (card==="talk"){
-    if (p==="fact") return "相手に伝える件だね。相手との関係（恋人・一度きり・元パートナーなど）と、伝えたいこと（検査・予防・通知）だけ教えて。言い方の案を一緒に作る。";
-    return "相手にどう言うか、一緒に言葉を作ろう。責める言い方にならないように整える。相手との関係（恋人・一度きりなど）と、伝えたいことだけ教えてくれる？";
-  }
-  if (card==="silent") return "うん、言葉にしなくて大丈夫。昨日のことを全部思い出さなくていい。今できることだけ、一緒に1つずつ整理しよう。今いちばん近いのは——不安？　体の心配？　誰かに言うか迷ってる？";
-  if (p==="fact")   return "了解。不安の正体を、事実と段取りに変えていく。今いちばん知りたいのは、検査の時期？　それとも今日できること？";
-  if (p==="senpai") return "おう、よく開いてくれた。大丈夫、ここでは説教しない。まず一緒に、今のモヤモヤを「いつ・何をするか」に変えていこ。気になってるのは検査のタイミング？それとも体の感じ？";
-  if (p==="friend") return "来てくれてよかった。茶化さないし引かないから安心して。全部思い出さなくていいよ。今いちばん気になってるのって、検査のことかな、それとも体のこと？";
-  return "よく来てくれました。落ち着いて、一つずつ整理しましょう。全部を思い出す必要はありません。今いちばん気になっているのは、検査の時期のことですか？　それとも体のことですか？";
-}
-
-function openModal(){
-  const root = document.getElementById("modalRoot");
-  root.innerHTML = `<div class="modal" id="ov"><div class="sheet" id="sheet">
-    <div class="sheet-head"><h3>この対話の設計について</h3><button class="ghost" id="close">✕</button></div>
-    <p class="sheet-lead">「医療者にインタビューして対話型に」を具体化するための、たたき台の設計根拠です。実在する臨床コミュニケーションの枠に接地させています。</p>
-    <ul class="sheet-list">
-      <li><b>非告白入口</b>：「何をしたか」ではなく「今、何に困っているか」から入る。問診の逆。</li>
-      <li><b>動機づけ面接（MI）</b>：是認・聞き返し・自律尊重。説教・断罪をしない。</li>
-      <li><b>トラウマインフォームド</b>：安全・選択・主体性。詳細を強要しない。</li>
-      <li><b>プレインランゲージ</b>：短く、専門用語を避け、一度に1つだけ。</li>
-      <li><b>固定出力ディシプリン</b>：今できること／まだ分からないこと／受診サイン／安心が近づく日／不安が強いときの一手。</li>
-      <li><b>無敵感を与えない</b>：「安全です」ではなく「次の行動が明確です」。陰性≠無敵。</li>
-      <li><b>診断しない・つなぐ</b>：医療判断は医療機関・検査機関・保健所へ。SaMD領域に踏み込まない。</li>
-    </ul>
-    <p class="sheet-fine">※ 本デモはAI非接続のモック（応答は台本）。本番はこの原則をそのままAIのシステム原則に固定します。</p>
-  </div></div>`;
-  document.getElementById("ov").onclick = (e)=>{ if(e.target.id==="ov") root.innerHTML=""; };
-  document.getElementById("close").onclick = ()=> root.innerHTML="";
+/* ---------- 構想カード ---------- */
+function concept(){
+ const x=S.concept;const wc=x.wave===1?"--w1":x.wave===2?"--w2":"--w3";
+ stage.innerHTML=`<section class="pad">
+  <p class="eyebrow" style="display:flex;align-items:center;gap:7px"><span class="wdot" style="background:var(${wc})"></span>WAVE ${x.wave} ・ ${x.tag}</p>
+  <h2 class="h2">${x.name} <span class="badge concept" style="vertical-align:middle">構想</span></h2>
+  <p class="lead">${x.desc}</p>
+  <div class="quotebox"><div class="ql">イメージ（例）</div><div class="qt">${x.ex}</div></div>
+  <div class="scopebox"><div class="scope-h">最初に出す縮小スコープ</div>
+   <div class="scope-h in">v1に入れる</div><div class="scope"><ul>${x.in.map(t=>`<li class="in">${t}</li>`).join("")}</ul></div>
+   <div class="scope-h out">あえて外す（後Waveへ）</div><div class="scope"><ul>${x.out.map(t=>`<li class="out">${t}</li>`).join("")}</ul></div></div>
+  <p class="fine">この機能は操作デモを後Waveで作ります。いまは中身と“縮小スコープ”の確認用。</p></section>`;
 }
 
 render();
