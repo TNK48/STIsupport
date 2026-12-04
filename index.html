@@ -20,6 +20,8 @@ body{
 .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .brand{font-family:'Noto Serif JP',serif;font-weight:600;letter-spacing:.04em;font-size:15px}
 .brand em{color:var(--muted2);font-style:normal;font-size:11px}
+.devtag{font-size:9px;color:var(--muted2);border:1px dashed var(--line);border-radius:10px;padding:2px 7px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.devtag:empty{border:none}
 .ghost{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px;font-family:inherit}
 .ghost:hover{color:var(--ink);background:var(--surface)}
 .stage{flex:1;overflow-y:auto}
@@ -85,6 +87,10 @@ body{
 .send{border:none;border-radius:22px;padding:0 17px;background:var(--dawn);color:#2a1a12;font-weight:700;cursor:pointer;font-family:inherit}
 .send:disabled{opacity:.4}
 .disc{padding:8px 16px 14px;font-size:10px;color:var(--muted2);text-align:center;line-height:1.5}
+.linkbar{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 0;justify-content:center}
+.linkbar a{font-size:10.5px;color:var(--dawn);text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:4px 10px;background:var(--surface)}
+.linkbar a:hover{border-color:var(--dawn)}
+.linkrow:hover .pt{color:var(--dawn)}
 .pill{display:inline-block;font-size:10px;color:#2a1a12;background:var(--dawn);padding:1px 8px;border-radius:20px;font-weight:700}
 /* mini-screen */
 .bigwrap{min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;
@@ -114,7 +120,7 @@ body{
  <header class="bar">
   <button class="ghost" id="back">←</button>
   <span class="brand">そっと・ナビ <em>（仮・デモ集）</em></span>
-  <span style="width:30px"></span>
+  <span class="devtag" id="devtag"></span>
  </header>
  <main class="stage" id="stage"></main>
  <div id="dock"></div>
@@ -169,7 +175,11 @@ function back(){
  go("hub");
 }
 function go(s){S.screen=s;render();}
+// 開発側の機能名（＝先生に見せる用のラベル）。ユーザー画面には出さず、ヘッダー隅にだけ小さく表示
+const DEVTAG={hub:"",flowintro:"機能：非告白入口／トーン選択",cards:"機能：非告白入口",timing:"機能：ウィンドウ期間ナビ",companion:"機能：ウィンドウ期間ナビ",chat:"機能：AI対話エンジン",
+ memo:"機能：受診支援メモ",negative:"機能：陰性翻訳",script:"機能：関係性別スクリプト",refuse:"機能：断る台詞／Safe Word",show:"機能：相手に見せるミニ画面",show2:"機能：相手に見せるミニ画面",quiz:"機能：行動タイプ別診断",log:"機能：安全行動ログ",rehearsal:"機能：セーフティ・リハーサル",concept:"構想カード"};
 function render(){dock.innerHTML="";backBtn.style.visibility=S.screen==="hub"?"hidden":"visible";
+ const dt=document.getElementById("devtag");if(dt)dt.textContent=DEVTAG[S.screen]||"";
  const f={hub:hub,flowintro:flowIntro,cards:cards,timing:timing,companion:companion,chat:chat,
   memo:memo,negative:negative,script:script,refuse:refuse,show:showList,show2:showBig,quiz:quiz,log:logScreen,rehearsal:rehearsal,concept:concept}[S.screen];
  f();}
@@ -203,21 +213,31 @@ function hub(){
 /* ---------- 相談フロー ---------- */
 function flowIntro(){
  const tiles=Object.entries(PERSONAS).map(([k,p])=>`<button class="row" data-p="${k}">${p.emoji}　${p.label}</button>`).join("");
- stage.innerHTML=`<section class="pad"><p class="eyebrow">相談フロー｜トーン選択</p>
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">はじめに</p>
   <h2 class="h2">今日はどんなふうに話したい？</h2>
   <p class="lead">属性は聞きません。語り口を選ぶだけ。</p>${tiles}</section>`;
  wire(".row",b=>b.onclick=()=>{S.persona=b.dataset.p;go("cards");});
 }
 const CARDS=[{id:"anxious",l:"ちょっと不安",s:"なんとなく心配で開いた"},{id:"timing",l:"検査のタイミングを知りたい",s:"いつ調べれば"},
- {id:"symptom",l:"気になる症状がある",s:"違和感・痛みなど"},{id:"talk",l:"相手にどう言うか迷う",s:""},{id:"silent",l:"何も言いたくないけど助けて",s:""}];
+ {id:"symptom",l:"気になる症状がある",s:"排尿時の痛み、皮膚の発疹、かゆみ・ただれなど"},{id:"talk",l:"相手にどう言うか迷う",s:""},{id:"silent",l:"何も言いたくないけど助けて",s:""}];
+// 医療・検査へつなぐリンク（どの選択肢からも最終的にここへ）
+const LINKS=[
+ {u:"https://www.mhlw.go.jp/stikensa/",t:"性感染症検査・相談マップ（厚労省）",d:"お近くの検査・相談先を探す"},
+ {u:"https://lit.link/prevent_tsukuba",t:"ゆるっと大人の感染症検査（つくば）",d:"地域の検査の入口"},
+];
+function linkBlock(title){return `<div class="panel" style="margin-top:14px">
+  ${title?`<div class="pi" style="background:var(--surface2)"><div class="pt">${title}</div></div>`:""}
+  ${LINKS.map(l=>`<a class="pi linkrow" href="${l.u}" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit">
+    <div class="pt">${l.t} ↗</div><div class="pd">${l.d}</div></a>`).join("")}
+ </div>`;}
 function cards(){
- stage.innerHTML=`<section class="pad"><p class="eyebrow">非告白入口</p>
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">きいてみる</p>
   <h2 class="h2">今、何に近いですか？</h2><p class="lead">近いものを1つ。詳しい説明はいりません。</p>
   ${CARDS.map(c=>`<button class="row" data-c="${c.id}"><b>${c.l}</b>${c.s?`<br><span style="color:var(--muted);font-size:12px">${c.s}</span>`:""}</button>`).join("")}</section>`;
  wire(".row",b=>b.onclick=()=>{S.card=b.dataset.c;
   if(S.card==="anxious"||S.card==="timing")go("timing");else startChat();});
 }
-const TIMINGS=[{id:"today",l:"今日・昨日",p:.1},{id:"few",l:"2〜3日前",p:.3},{id:"week",l:"1週間くらい前",p:.55},{id:"two",l:"2週間以上前",p:.85},{id:"unk",l:"よく覚えていない",p:.4}];
+const TIMINGS=[{id:"today",l:"今日・昨日",p:.1},{id:"few",l:"2〜3日前",p:.3},{id:"week",l:"1週間くらい前",p:.55},{id:"two",l:"2週間以上前",p:.85},{id:"m3",l:"3ヶ月くらい前／それ以上",p:.97},{id:"unk",l:"よく覚えていない",p:.4}];
 function timing(){
  stage.innerHTML=`<section class="pad"><p class="eyebrow">${CARDS.find(c=>c.id===S.card).l}</p>
   <h2 class="h2">心当たりは、だいたいいつ頃？</h2><p class="lead">時期だけで大丈夫。覚えていなくても進めます。</p>
@@ -231,13 +251,15 @@ function companion(){
   ["受診を急ぐサイン","強い痛み・出血・発熱・できものの急な悪化があれば、適期を待たずに受診を。"],
   ["安心が近づく日","下の目安あたりが、不安をかなり整理できる日。それまでは1日1分の確認だけ。"],
   ["不安が強いとき","検索を繰り返すより深呼吸して「次の確認日」を見る。つらさが続くなら相談窓口へ。"]];
- stage.innerHTML=`<section class="pad"><p class="eyebrow">ウィンドウ期間ナビ</p>
+ const hiv=(S.timing==="m3")?`<div class="pi" style="background:var(--surface2)"><div class="pt">3ヶ月は、HIV検査ができる時期</div><div class="pd">心当たりから約3ヶ月でHIVの検査が可能になります。ほかの性感染症にかかっていると、HIVに同時に感染している可能性も高くなるため、この機会にHIVもあわせて検査・相談することをおすすめします。</div></div>`:"";
+ stage.innerHTML=`<section class="pad"><p class="eyebrow">検査ができるまでの間に</p>
   <h2 class="h2">待つ時間を、一人にしない。</h2>
   <div class="horizon"><div class="hband"></div>
    <div class="hmark" style="left:${pos}%"><span class="dot"></span><span class="you">今ここ</span></div>
    <div class="hlabels"><span>今夜（不安大）</span><span>安心が近づく日</span></div></div>
   <p class="fine">※ 目安のイメージです。検査できる時期は感染の種類で異なり、正確な適期は医療機関で確認を。</p>
-  <div class="panel">${P.map(p=>`<div class="pi"><div class="pt">${p[0]}</div><div class="pd">${p[1]}</div></div>`).join("")}</div>
+  <div class="panel">${hiv}${P.map(p=>`<div class="pi"><div class="pt">${p[0]}</div><div class="pd">${p[1]}</div></div>`).join("")}</div>
+  ${linkBlock("検査や相談ができるところ")}
   <button class="cta" id="toChat">気になることを話す</button></section>`;
  document.getElementById("toChat").onclick=startChat;
 }
@@ -247,6 +269,7 @@ function chat(){
  const bb=document.getElementById("bb");S.messages.forEach(m=>bb.appendChild(bub(m.role,m.content)));
  dock.innerHTML=`<div class="composer"><input class="field" id="fld" placeholder="思っていることを、そのまま"/>
    <button class="send" id="snd">送る</button></div>
+   <div class="linkbar">${LINKS.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${l.t} ↗</a>`).join("")}</div>
    <div class="disc"><span class="pill">デモ用モック応答</span> 診断ではありません。つらさが続くときは相談窓口へ。</div>`;
  const fld=document.getElementById("fld");document.getElementById("snd").onclick=()=>sendMock(fld);
  fld.onkeydown=e=>{if(e.key==="Enter")sendMock(fld);};scrollB();
@@ -262,8 +285,8 @@ function lead(p,d){if(d)return({fact:"",senpai:"おう、よく言ってくれ�
  return({fact:"",senpai:"うん。",hoken:"そうですね。",friend:"そっか。"})[p]||"";}
 function reply(t){const p=S.persona,has=re=>re.test(t);
  if(has(/死に|消えたい|もう無理|限界/))return lead(p,1)+"その気持ちを一人で抱えなくて大丈夫。いまは検査の話より、あなたの安全がいちばん大事。信頼できる人や相談窓口に声をかけてほしい。";
- if(S.card==="symptom"||has(/痛|かゆ|でき(もの|物)|出血|発熱|熱が|しこり|ただれ|違和感|おりもの|腫れ/))
-  return lead(p)+"症状があるなら、検査の適期を待つより受診を優先したい。今日の一手は「行ける医療機関を1つ決める」だけでOK。\n・原因はここでは判断しません（診断はしない）。\n・強い痛み・出血・発熱・急な悪化があれば早めに。";
+ if(S.card==="symptom"||has(/痛|かゆ|でき(もの|物)|出血|発熱|熱が|しこり|ただれ|発疹|湿疹|違和感|おりもの|腫れ|皮膚/))
+  return lead(p)+"症状があるなら、検査の適期を待つより受診を優先したい。今日の一手は「行ける医療機関を1つ決める」だけでOK。\n・かゆみ・ただれ・発疹など皮膚の症状でも、性感染症が原因のことがあります。皮膚科より先に（または併せて）性感染症の検査・相談を考えてみて。\n・原因はここでは判断しません（診断はしない）。\n・強い痛み・出血・発熱・急な悪化があれば早めに。\n下の「検査・相談先」から、近くの窓口を探せます。";
  if(has(/相手|パートナー|彼|言う|伝え|連絡|どう言/))
   return lead(p)+"責める言い方にしないのがコツ。例：\n「あなたを疑ってるわけじゃなくて、お互い安心したいから一緒に検査しよう。私も受けるよ」\n関係（恋人/一度きり 等）を教えてくれたら言い回しを合わせます。";
  if(has(/陰性|大丈夫|平気|問題な|結果/))
@@ -276,7 +299,7 @@ function reply(t){const p=S.persona,has=re=>re.test(t);
  return lead(p)+"なるほど。もう少し教えて——いま一番近いのは、検査の時期・体のこと・相手に言うこと、どれ？　近いものから次の一手を1つ出すよ。";
 }
 function opener(){const p=S.persona;
- if(S.card==="symptom")return"症状があるんだね。まず1つだけ。強い痛み・出血・発熱や急な悪化があるなら、適期を待たず受診を優先して。今の様子、少しだけ教えて（無理に詳しく言わなくていい）。";
+ if(S.card==="symptom")return"症状があるんだね。まず1つだけ。強い痛み・出血・発熱や急な悪化があるなら、適期を待たず受診を優先して。かゆみ・ただれ・発疹などの皮膚症状も、性感染症が原因のことがあるよ（皮膚科の前に、性感染症の検査・相談も考えてみて）。今の様子、少しだけ教えて（無理に詳しく言わなくていい）。下の「検査・相談先」から近くの窓口を探せます。";
  if(S.card==="talk")return"相手にどう言うか、一緒に言葉を作ろう。責める言い方にならないように整える。関係（恋人・一度きり等）と、伝えたいことだけ教えて。";
  if(S.card==="silent")return"うん、言葉にしなくて大丈夫。全部思い出さなくていい。今いちばん近いのは——不安？体の心配？誰かに言うか迷ってる？";
  return({fact:"了解。不安を事実と段取りに変えていく。知りたいのは検査の時期？それとも今日できること？",
